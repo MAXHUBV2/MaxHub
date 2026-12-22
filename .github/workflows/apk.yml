@@ -1,0 +1,36 @@
+
+name: Gerar APK
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+
+      - name: Configurar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Configurar Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Compilar APK
+        run: bash ./gradlew :app:assembleDebug
+
+      - name: Exportar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MaxHub-APK
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
